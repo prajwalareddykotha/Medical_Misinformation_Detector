@@ -1,0 +1,180 @@
+/* ===== General Layout ===== */
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: #abddd8;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+header h1 {
+  text-align: center;
+  color: #009688;
+  font-weight: 700;
+  margin-bottom: 40px;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  padding: 25px;
+  margin-bottom: 30px;
+  transition: all 0.3s ease;
+}
+
+/* ===== Input Section ===== */
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: vertical;
+  font-size: 16px;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #009688;
+}
+
+.center-btn {
+  text-align: center;
+  margin-top: 15px;
+}
+
+#analyzeBtn {
+  background-color: #009688;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#analyzeBtn:hover {
+  background-color: #00796b;
+}
+
+/* ===== Result Section ===== */
+.result-container {
+  text-align: center;
+  padding: 20px;
+  border-radius: 15px;
+  transition: background 0.3s ease;
+}
+
+/* ✅ Transparent background colors */
+.factual-bg {
+  background-color: rgba(0, 150, 136, 0.1);
+  border: 2px solid rgba(0, 150, 136, 0.3);
+}
+
+.misinfo-bg {
+  background-color: rgba(231, 76, 60, 0.1);
+  border: 2px solid rgba(231, 76, 60, 0.3);
+}
+
+/* Prediction Text */
+.prediction-text {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.confidence {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+/* ===== Chart Styling ===== */
+.chart-container {
+  width: 150px;
+  height: 150px;
+  margin: 20px auto;
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ===== Recommendation Box ===== */
+.recommendation-box {
+  background-color: rgba(0, 150, 136, 0.1);
+  color: #333;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+/* ===== Sources Section ===== */
+.sources-section {
+  margin-top: 25px;
+  text-align: left;
+}
+
+.sources-section h3 {
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.source-buttons p {
+  margin: 10px 0 5px;
+  font-weight: 500;
+}
+
+/* ===== Source Buttons ===== */
+.source-btn {
+  display: inline-block;
+  background-color: #009688;
+  color: white;  /* ✅ white text */
+  padding: 10px 20px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: 500;
+  margin: 5px;
+  transition: all 0.3s ease;
+}
+
+.source-btn:hover {
+  background-color: #00796b;
+  transform: scale(1.05);
+}
+
+/* ===== Footer ===== */
+footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #777;
+}
+
+/* ===== Animations ===== */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

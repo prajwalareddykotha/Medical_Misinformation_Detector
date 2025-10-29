@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Misinformation Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <div class="dashboard">
+    <header>
+      <h1>🩺 Medical Misinformation Detector</h1>
+    </header>
+
+    <main>
+      <!-- Input Section -->
+      <section class="card input-card">
+        <h2>Enter a Medical Statement</h2>
+        <form id="predictForm">
+          <textarea id="claimInput" name="text" placeholder="Type your medical statement here..." required></textarea>
+          <div class="center-btn">
+            <button type="submit" id="analyzeBtn">Analyze</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Result Section -->
+      <section id="resultSection" class="card result-card fade-in" style="display: none;">
+        <h2>🧠 Result</h2>
+        <div id="resultContainer" class="result-container">
+          <p id="predictionText" class="prediction-text"></p>
+          <p id="confidenceText" class="confidence"></p>
+
+          <div class="chart-container">
+            <canvas id="confidenceChart"></canvas>
+          </div>
+
+          <div id="recommendationBox" class="recommendation-box"></div>
+
+          <div id="sourcesSection" class="sources-section" style="display:none;">
+            <h3>📚 Sources & References</h3>
+            
+            <div class="source-buttons">
+              <p><strong>Primary Source:</strong></p>
+              <a id="primarySource" class="source-btn primary" href="#" target="_blank">View Primary Source</a>
+
+              <p><strong>Supporting Sources:</strong></p>
+              <div id="supportingSources" class="supporting-buttons"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built with 💻 Flask + Machine Learning | Medical Misinformation Detection</p>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("predictForm");
+    const claimInput = document.getElementById("claimInput");
+    const resultSection = document.getElementById("resultSection");
+    const predictionText = document.getElementById("predictionText");
+    const confidenceText = document.getElementById("confidenceText");
+    const recommendationBox = document.getElementById("recommendationBox");
+    const sourcesSection = document.getElementById("sourcesSection");
+    const primarySource = document.getElementById("primarySource");
+    const supportingSources = document.getElementById("supportingSources");
+    const resultContainer = document.getElementById("resultContainer");
+    const ctx = document.getElementById("confidenceChart");
+
+    let chartInstance = null;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const claim = claimInput.value.trim();
+      if (!claim) {
+        alert("Please enter a medical statement!");
+        return;
+      }
+
+      predictionText.textContent = "⏳ Analyzing...";
+      resultSection.style.display = "block";
+      confidenceText.textContent = "";
+      recommendationBox.textContent = "";
+      sourcesSection.style.display = "none";
+      resultContainer.className = "result-container"; // reset background
+
+      try {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ claim }),
+        });
+        const data = await response.json();
+
+        if (data.error) {
+          predictionText.textContent = `⚠️ Error: ${data.error}`;
+          return;
+        }
+
+        // Dynamic color + background
+        if (data.prediction === "Misinformation") {
+          predictionText.innerHTML = `🚫 The given statement is <strong style="color: #e74c3c;">${data.prediction}</strong>`;
+          resultContainer.classList.add("misinfo-bg");
+        } else {
+          predictionText.innerHTML = `✅ The given statement is <strong style="color: #009688;">${data.prediction}</strong>`;
+          resultContainer.classList.add("factual-bg");
+        }
+
+        confidenceText.innerHTML = `Confidence: <span>${(data.confidence * 100).toFixed(2)}%</span>`;
+        recommendationBox.textContent = data.recommendation;
+
+        // Render confidence chart
+        renderConfidenceChart(data.confidence * 100, data.prediction);
+
+        // Display sources as buttons
+        if (data.sources) {
+          sourcesSection.style.display = "block";
+          primarySource.href = data.sources.primary;
+
+          supportingSources.innerHTML = "";
+          data.sources.supporting.forEach((src) => {
+            const btn = document.createElement("a");
+            btn.href = src;
+            btn.target = "_blank";
+            btn.textContent = "View Source";
+            btn.classList.add("source-btn", "supporting");
+            supportingSources.appendChild(btn);
+          });
+        }
+
+      } catch (error) {
+        predictionText.textContent = `❌ Failed to analyze: ${error}`;
+      }
+    });
+
+    // ✅ Confidence Chart with white background for the remaining part
+    function renderConfidenceChart(confidenceValue, prediction) {
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Confidence", "Remaining"],
+          datasets: [{
+            data: [confidenceValue, 100 - confidenceValue],
+            backgroundColor: [
+              prediction === "Misinformation"
+                ? "rgba(231, 76, 60, 0.8)"
+                : "rgba(0, 150, 136, 0.8)",
+              "#ffffff"  // ✅ white color for empty part
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: "80%",
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false },
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
